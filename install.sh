@@ -348,7 +348,7 @@ if ! docker compose version >/dev/null 2>&1; then
     else
         say "Installing the docker compose plugin (github.com/docker/compose)"
         curl -fsSL -o "$plugin_dir/docker-compose" \
-            "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m)" \
+            "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m | sed 's/^armv7l$/armv7/')" \
             && chmod 755 "$plugin_dir/docker-compose" \
             || die "couldn't install docker compose - install docker-compose-plugin"
     fi
@@ -442,6 +442,7 @@ release)
     case "$(uname -m)" in
         aarch64|arm64) arch=arm64 ;;
         x86_64|amd64) arch=amd64 ;;
+        armv7l|armhf) arch=armv7 ;;   # 32-bit ARM, e.g. the Robustel EG5100
         *) die "no gateway image for $(uname -m) - set IMAGE_TAR or IMAGE" ;;
     esac
     if [ -n "$RELEASE" ]; then url="$RELEASES_URL/download/$RELEASE"; else url="$RELEASES_URL/latest/download"; fi

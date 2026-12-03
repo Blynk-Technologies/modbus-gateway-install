@@ -16,9 +16,9 @@ Running it again updates the gateway and keeps its pairing and config.
 
 ## Supported
 
-- **Robustel EG series** (RobustOS Pro, e.g. EG5120): the RS485 ports
+- **Robustel EG series** (RobustOS Pro, e.g. EG5120, EG5100): the RS485 ports
   (COM1, COM2) and Bluetooth are set up automatically.
-- **Other Debian/Ubuntu gateways** (arm64): the script asks for the RS485
+- **Other Debian/Ubuntu gateways** (64-bit or 32-bit ARM): the script asks for the RS485
   port, or set it, e.g. `sudo PORTS=/dev/ttyUSB0 bash`.
 
 Bluetooth is needed for pairing from the Blynk app.
