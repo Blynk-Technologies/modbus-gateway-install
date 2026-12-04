@@ -4,15 +4,23 @@ Installs the Blynk Modbus gateway on a Linux gateway, so Modbus RTU (RS485)
 devices can be connected to [Blynk](https://blynk.io) and configured from
 the Blynk dashboard - no code per device.
 
+First add the **Modbus Gateway** Blueprint to your Blynk account and note
+its template ID (Blynk Console: Developer Zone → My Templates → Modbus
+Gateway → Info, `TMPLxxxxxxxx`). Then, on the gateway:
+
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Blynk-Technologies/modbus-gateway-install/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/Blynk-Technologies/modbus-gateway-install/main/install.sh | sudo BLYNK_TEMPLATE_ID=TMPLxxxxxxxx bash
 ```
 
 It installs Docker if it's missing, asks which serial port the RS485 bus is
 on, downloads the gateway image from this repo's latest release and starts
-it. Then pair it from the Blynk app (Add device).
+it. Then pair it from the Blynk app (Add device): it joins that template.
 
-Running it again updates the gateway and keeps its pairing and config.
+Running it again updates the gateway and keeps its pairing, config and
+template ID (no need to give it again).
+
+Without `BLYNK_TEMPLATE_ID` the gateway pairs as a dynamic device and the
+Blynk app asks which template to use (Android app, developer accounts).
 
 ## Supported
 
@@ -31,7 +39,7 @@ Environment variables, e.g. `curl ... | sudo RELEASE=2026-11-26 bash`:
 |---|---|
 | `PORTS` | RS485 ports in order, e.g. `/dev/ttyUSB0` (RobustOS: `1,2`) |
 | `RELEASE` | install a specific release instead of the latest |
-| `BLYNK_TEMPLATE_ID` | pin a template instead of choosing it in the app |
+| `BLYNK_TEMPLATE_ID` | the template to pair into; kept on later runs, `none` = pick it in the app |
 | `HEALTH_SECONDS` | gateway health reporting interval, 0 = off (default 300) |
 
 The full list is at the top of `install.sh`.
