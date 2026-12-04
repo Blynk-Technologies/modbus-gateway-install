@@ -23,7 +23,11 @@
 #   IMAGE_TAR          load the image from this file instead
 #   IMAGE              pull this image from a registry instead
 #   HEALTH_SECONDS     gateway health interval, 0 = off (default 300)
-#   BLYNK_TEMPLATE_ID  pin a template instead of picking one in the app
+#   BLYNK_TEMPLATE_ID  the template to pair into (e.g. the one a Blueprint
+#                      added to the account); unset keeps the last
+#                      install's, empty (BLYNK_TEMPLATE_ID=) or none pairs
+#                      as a dynamic device: the template is picked in the
+#                      app (Android, developer accounts)
 #   SET_RS485          RobustOS: switch those COM ports to RS485 (default 1)
 #   SET_BLUETOOTH      RobustOS: turn Bluetooth on for pairing (default 1)
 #   DOCKER_ROUTE_FIX   RobustOS: route replies to Docker's bridge networks
@@ -50,7 +54,11 @@ else
     if [ -n "$IMAGE_TAR" ]; then IMAGE_FROM=file; else IMAGE_FROM=release; fi
 fi
 HEALTH_SECONDS=${HEALTH_SECONDS:-300}
+if [ -z "${BLYNK_TEMPLATE_ID+set}" ] && [ -f "$INSTALL_DIR/docker-compose.yml" ]; then
+    BLYNK_TEMPLATE_ID=$(sed -n 's/^ *- BLYNK_TEMPLATE_ID=//p' "$INSTALL_DIR/docker-compose.yml" | head -n 1)
+fi
 BLYNK_TEMPLATE_ID=${BLYNK_TEMPLATE_ID:-}
+if [ "$BLYNK_TEMPLATE_ID" = none ]; then BLYNK_TEMPLATE_ID=""; fi
 SET_RS485=${SET_RS485:-1}
 SET_BLUETOOTH=${SET_BLUETOOTH:-1}
 DOCKER_ROUTE_FIX=${DOCKER_ROUTE_FIX:-1}
@@ -58,6 +66,10 @@ DOCKER_ROUTE_NET=${DOCKER_ROUTE_NET:-172.16.0.0/12}
 
 say() { printf '\n==> %s\n' "$*"; }
 die() { printf '\nError: %s\n' "$*" >&2; exit 1; }
+
+if [ -n "$BLYNK_TEMPLATE_ID" ] && ! [[ "$BLYNK_TEMPLATE_ID" =~ ^TMPL[A-Za-z0-9_-]+$ ]]; then
+    die "BLYNK_TEMPLATE_ID should look like TMPLxxxxxxxx (got '$BLYNK_TEMPLATE_ID')"
+fi
 
 # === RobustOS Pro (Robustel EG series) ====================================
 # Its own CLI (clish) and config store (uci). Each function is one step of
@@ -377,6 +389,7 @@ for port in "${port_list[@]}"; do
     DEVICES="$DEVICES      - $real:$name"$'\n'
 done
 echo "Modbus ports: $MODBUS_PORT"
+echo "Blynk template: ${BLYNK_TEMPLATE_ID:-picked in the app when pairing}"
 
 # --- Bluetooth (pairing) --------------------------------------------------
 if [ "$ROBUSTOS" = 1 ]; then robustos_bluetooth; fi
@@ -465,6 +478,10 @@ docker compose up -d
 if [ -s data/credentials.env ]; then
     say "Done. Already paired - it's connecting with its saved token."
 else
-    say "Done. Now pair it: Blynk app -> Add device -> pick the gateway and its template."
+    if [ -n "$BLYNK_TEMPLATE_ID" ]; then
+        say "Done. Now pair it: Blynk app -> Add device -> pick the gateway."
+    else
+        say "Done. Now pair it: Blynk app -> Add device -> pick the gateway and its template."
+    fi
 fi
 echo "Logs: cd $INSTALL_DIR && docker compose logs -f"
