@@ -44,5 +44,28 @@ Environment variables, e.g. `curl ... | sudo RELEASE=2026-11-26 bash`:
 
 The full list is at the top of `install.sh`.
 
+## Bench app (PC + USB-RS485 adapter)
+
+To try devices on a desk before a gateway is installed, the bench app runs
+the same Modbus gateway on a computer with a USB-RS485 adapter. Download it
+from the [releases](https://github.com/Blynk-Technologies/modbus-gateway-install/releases)
+(`bench-v*`):
+
+- `modbus-bench-windows-x64.exe` - Windows, with a window
+- `modbus-bench-cli-windows-x64.exe` - Windows, console only
+- `modbus-bench-macos-arm64` - Mac with Apple silicon (not signed: right-click
+  → Open the first time, or `xattr -d com.apple.quarantine modbus-bench-macos-arm64`)
+
+1. In the Blynk Console, create a device from your Modbus Gateway template
+   and copy its auth token (device page → Device Info).
+2. Start the app, paste the token, pick the adapter's serial port and
+   click Connect.
+3. The device comes online, and everything works as with a gateway: the
+   Modbus Config dashboard tab, scans, probes and the AI setup.
+
+Only one Modbus master per RS485 bus: unplug the adapter, or stop the app,
+before a gateway goes on the same wires. The app is online only while it
+runs.
+
 This repo holds only the installer and released images; the gateway's
 source is developed in a private Blynk repo (pilot).
